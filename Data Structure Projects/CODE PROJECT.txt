@@ -1,0 +1,639 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+struct Flight
+{
+    int id;
+    string source;
+    string destination;
+    string airline;
+    string departure;
+    string arrival;
+    double duration;
+    int price;
+    string status;
+};
+struct Node
+{
+  Flight data;
+ Node* left;
+ Node* right;
+};
+Node* root = NULL;
+/*flight insrtion 
+section*/
+bool insertFlight(Flight f)
+{
+    Node* newNode = new Node;
+ newNode->data = f;
+  newNode->left = NULL;
+newNode->right = NULL;
+    if (root == NULL)    {
+   root = newNode;
+      return true;}
+    Node* temp = root;
+    Node* parent = NULL;
+    while (temp != NULL)
+    {
+        parent = temp;
+        if (f.id == temp->data.id)
+        {
+            delete newNode;
+            return false;
+        }
+        else if (f.id < temp->data.id)
+        {
+            temp = temp->left;
+        }
+        else
+        {
+            temp = temp->right;
+        }
+    }
+if (f.id < parent->data.id)
+  parent->left = newNode;
+else
+  parent->right = newNode;
+return true;
+}
+// Searching a Flight
+Node* searchFlight(Node* temp, int id)
+{
+    if (temp == NULL || temp->data.id == id)
+        return temp;
+if (id < temp->data.id)
+ return searchFlight(temp->left, id);
+    return searchFlight(temp->right, id);
+}
+
+// Validate time acording to hours: minutes as 00:00
+bool validTime(string time)
+{
+    if (time.length() != 5)
+return false;
+ if (time[2] != ':')
+   return false;
+if (time[0] < '0' || time[0] > '9')
+ return false;
+if (time[1] < '0' || time[1] > '9')
+   return false;
+ if (time[3] < '0' || time[3] > '9')
+ return false;
+    if (time[4] < '0' || time[4] > '9')
+        return false;
+    int hours = (time[0] - '0') * 10 + (time[1] - '0');
+    int minutes = (time[3] - '0') * 10 + (time[4] - '0');
+    
+    if (hours > 23)
+        return false;
+    if (minutes > 59)
+        return false;
+    return true;
+}
+// Adding a  New Flight
+void addFlight()
+{
+    Flight f;
+    cout << "Enter Flight ID: ";
+    cin >> f.id;
+    if (f.id <= 0)
+    {
+        cout << "Invalid Flight ID. ID must be positive.\n";
+        return;
+    }
+if (searchFlight(root, f.id) != NULL)
+    {
+ cout << "Duplicate Flight ID. Cannot insert.\n";
+ return;    }
+cin.ignore();
+cout << "Enter Source: ";
+    getline(cin, f.source);
+cout << "Enter Destination: ";
+    getline(cin, f.destination);
+    // Checking the  Destination
+if (f.destination == "")
+    {
+  cout << "Destination cannot be empty.\n";
+        return;
+    }
+cout << "Enter Airline: ";
+  getline(cin, f.airline);
+ // Checking th4e Airline
+if (f.airline == "")
+ {
+cout << "Airline cannot be empty.\n";
+     return;
+}
+    do
+    {
+cout << "Enter Departure Time (HH:MM): ";
+   getline(cin, f.departure);
+        if (!validTime(f.departure))
+            cout << "Invalid time! Enter time between 00:00 and 23:59.\n";
+    } while (!validTime(f.departure));
+do
+    {
+  cout << "Enter Arrival Time (HH:MM): ";
+    getline(cin, f.arrival);
+ if (!validTime(f.arrival))
+  cout << "Invalid time! Enter time between 00:00 and 23:59.\n";
+    } while (!validTime(f.arrival));
+    cout << "Enter Flight Duration (hours): ";
+    cin >> f.duration;
+    if (f.duration <= 0)
+    {
+        cout << "Invalid duration. Duration must be greater than 0.\n";
+        return;
+    }
+    cout << "Enter Ticket Price: ";
+    cin >> f.price;
+
+    // Check Ticket Price
+    if (f.price <= 0)
+    {
+        cout << "Invalid ticket price. Price must be greater than 0.\n";
+        return;
+    }
+
+    cin.ignore();
+
+    cout << "Enter Status (Scheduled/Delayed/Cancelled): ";
+    getline(cin, f.status);
+
+    // Check Status
+    if (f.status != "Scheduled" &&
+        f.status != "Delayed" &&
+        f.status != "Cancelled")
+    {
+        cout << "Invalid status. Enter Scheduled, Delayed, or Cancelled.\n";
+        return;
+    }
+
+    insertFlight(f);
+
+    cout << "Flight added successfully!\n";
+}
+
+
+// Display Flight
+void displayFlight(Flight f)
+{
+    cout << "\nFlight ID: " << f.id;
+    cout << "\nSource: " << f.source;
+    cout << "\nDestination: " << f.destination;
+    cout << "\nAirline: " << f.airline;
+    cout << "\nDeparture: " << f.departure;
+    cout << "\nArrival: " << f.arrival;
+    cout << "\nDuration: " << f.duration << " hours";
+    cout << "\nTicket Price: Rs. " << f.price;
+    cout << "\nStatus: " << f.status << "\n";
+}
+
+
+// Search Flight by ID
+void searchFlight()
+{
+    int id;
+
+    cout << "Enter Flight ID: ";
+    cin >> id;
+
+    Node* temp = searchFlight(root, id);
+
+    if (temp == NULL)
+        cout << "Flight not found.\n";
+    else
+        displayFlight(temp->data);
+}
+
+
+// Find Minimum Node
+Node* findMin(Node* temp)
+{
+    while (temp->left != NULL)
+        temp = temp->left;
+
+    return temp;
+}
+
+
+// Delete Flight
+Node* deleteFlight(Node* temp, int id)
+{
+    if (temp == NULL)
+        return temp;
+
+    if (id < temp->data.id)
+    {
+        temp->left = deleteFlight(temp->left, id);
+    }
+    else if (id > temp->data.id)
+    {
+        temp->right = deleteFlight(temp->right, id);
+    }
+    else
+    {
+        // No left child
+        if (temp->left == NULL)
+        {
+            Node* child = temp->right;
+            delete temp;
+            return child;
+        }
+
+        // No right child
+        else if (temp->right == NULL)
+        {
+            Node* child = temp->left;
+            delete temp;
+            return child;
+        }
+
+        // Two children
+        Node* successor = findMin(temp->right);
+
+        temp->data = successor->data;
+
+        temp->right = deleteFlight(temp->right, successor->data.id);
+    }
+
+    return temp;
+}
+
+
+// Delete Flight by ID
+void removeFlight()
+{
+    int id;
+
+    cout << "Enter Flight ID to delete: ";
+    cin >> id;
+
+    if (searchFlight(root, id) == NULL)
+    {
+        cout << "Flight not found.\n";
+        return;
+    }
+
+    root = deleteFlight(root, id);
+
+    cout << "Flight deleted.\n";
+}
+
+
+// Inorder Traversal
+void inorder(Node* temp)
+{
+    if (temp == NULL)
+        return;
+
+    inorder(temp->left);
+
+    displayFlight(temp->data);
+
+    inorder(temp->right);
+}
+
+
+// Display All Flights
+void displayFlights()
+{
+    if (root == NULL)
+    {
+        cout << "No flights available!\n";
+        return;
+    }
+
+    cout << "\n===== ALL FLIGHTS =====\n";
+
+    inorder(root);
+}
+
+
+// ================= SURPRISE FEATURE =================
+
+// Helper Function for Flight Class
+void findFlightsByClassHelper(Node* temp, int minPrice, int maxPrice, bool& found)
+{
+    if (temp == NULL)
+        return;
+
+    findFlightsByClassHelper(temp->left, minPrice, maxPrice, found);
+
+    if (temp->data.price >= minPrice && temp->data.price <= maxPrice)
+    {
+        displayFlight(temp->data);
+        found = true;
+    }
+
+    findFlightsByClassHelper(temp->right, minPrice, maxPrice, found);
+}
+
+
+// Find Flights by Class
+void findFlightsByClass()
+{
+    if (root == NULL)
+    {
+        cout << "No flights available!\n";
+        return;
+    }
+
+    int choice;
+    bool found = false;
+
+    cout << "\n===== FIND FLIGHTS BY CLASS =====\n";
+    cout << "1. Cheap Flights\n";
+    cout << "2. Middle-Class Flights\n";
+    cout << "3. First-Class Flights\n";
+
+    cout << "Enter your choice: ";
+    cin >> choice;
+
+    if (choice == 1)
+    {
+        cout << "\n===== CHEAP FLIGHTS =====\n";
+        cout << "Price Range: Rs. 0 - 15000\n";
+
+        findFlightsByClassHelper(root, 0, 15000, found);
+    }
+    else if (choice == 2)
+    {
+        cout << "\n===== MIDDLE-CLASS FLIGHTS =====\n";
+        cout << "Price Range: Rs. 15001 - 30000\n";
+
+        findFlightsByClassHelper(root, 15001, 30000, found);
+    }
+    else if (choice == 3)
+    {
+        cout << "\n===== FIRST-CLASS FLIGHTS =====\n";
+        cout << "Price Range: Rs. 30001 and above\n";
+
+        findFlightsByClassHelper(root, 30001, 999999999, found);
+    }
+    else
+    {
+        cout << "Invalid choice!\n";
+        return;
+    }
+
+    if (!found)
+        cout << "\nNo flights found in this class.\n";
+}
+
+
+// Convert HH:MM into Minutes
+int timeToMinutes(string time)
+{
+    int hours;
+    int minutes;
+
+    hours = (time[0] - '0') * 10 + (time[1] - '0');
+    minutes = (time[3] - '0') * 10 + (time[4] - '0');
+
+    return hours * 60 + minutes;
+}
+
+
+// Convert Minutes into HH:MM
+string minutesToTime(int minutes)
+{
+    int hours = minutes / 60;
+    int mins = minutes % 60;
+
+    string time = "";
+
+    if (hours < 10)
+        time = time + "0";
+
+    if (hours >= 10)
+        time = time + char(hours / 10 + '0');
+
+    time = time + char(hours % 10 + '0');
+
+    time = time + ":";
+
+    if (mins < 10)
+        time = time + "0";
+
+    time = time + char(mins / 10 + '0');
+    time = time + char(mins % 10 + '0');
+
+    return time;
+}
+
+
+// Calculate ETA
+void calculateETA(Node* temp)
+{
+    if (temp == NULL)
+        return;
+
+    calculateETA(temp->left);
+
+    int departure = timeToMinutes(temp->data.departure);
+
+    int duration = temp->data.duration * 60;
+
+    int expected = departure + duration;
+
+    // If flight goes to next day
+    if (expected >= 1440)
+        expected = expected - 1440;
+
+    int arrival = timeToMinutes(temp->data.arrival);
+
+    cout << "\nFlight ID: " << temp->data.id;
+
+    cout << "\nExpected Arrival Time: ";
+    cout << minutesToTime(expected);
+
+    if (expected == arrival)
+    {
+        cout << "\nTiming: On-Time";
+    }
+    else if (expected < arrival)
+    {
+        cout << "\nTiming: Early";
+    }
+    else
+    {
+        cout << "\nTiming: Delayed";
+    }
+
+    cout << "\n";
+
+    calculateETA(temp->right);
+}
+
+
+// Flight Duration and ETA
+void flightDuration()
+{
+    if (root == NULL)
+    {
+        cout << "No flights available!\n";
+        return;
+    }
+
+    cout << "\n===== FLIGHT ETA DETAILS =====\n";
+
+    calculateETA(root);
+}
+
+
+// Save Records
+void saveFlights(Node* temp, ofstream& file)
+{
+    if (temp == NULL)
+        return;
+
+    saveFlights(temp->left, file);
+
+    file << temp->data.id << ","
+         << temp->data.source << ","
+         << temp->data.destination << ","
+         << temp->data.airline << ","
+         << temp->data.departure << ","
+         << temp->data.arrival << ","
+         << temp->data.duration << ","
+         << temp->data.price << ","
+         << temp->data.status << "\n";
+
+    saveFlights(temp->right, file);
+}
+
+
+// Save Flights to File
+void saveToFile()
+{
+    ofstream file("flights.txt");
+
+    if (!file)
+    {
+        cout << "File could not be opened.\n";
+        return;
+    }
+
+    saveFlights(root, file);
+
+    file.close();
+
+    cout << "Flights saved.\n";
+}
+
+
+// Load Records from File
+void loadFromFile()
+{
+    ifstream file("flights.txt");
+
+    if (!file)
+    {
+        cout << "No saved file found.\n";
+        return;
+    }
+
+    Flight f;
+
+    while (file >> f.id)
+    {
+        file.ignore();
+
+        getline(file, f.source, ',');
+        getline(file, f.destination, ',');
+        getline(file, f.airline, ',');
+        getline(file, f.departure, ',');
+        getline(file, f.arrival, ',');
+
+        file >> f.duration;
+        file.ignore();
+
+        file >> f.price;
+        file.ignore();
+
+        getline(file, f.status);
+
+        insertFlight(f);
+    }
+
+    file.close();
+
+    cout << "Flights loaded.\n";
+}
+
+
+// Main Function
+int main()
+{
+    int choice;
+
+    // Load saved records when program starts
+    loadFromFile();
+
+    do
+    {
+        cout << "\n========== FLIGHT MANAGEMENT SYSTEM ==========\n";
+
+        cout << "1. Add New Flight\n";
+        cout << "2. Search Flight by ID\n";
+        cout << "3. Delete Flight by ID\n";
+        cout << "4. Display All Flights (Ascending ID)\n";
+        cout << "5. Calculate Flight Duration and ETA\n";
+        cout << "6. Save Flights to File\n";
+        cout << "7. Load Flights from File\n";
+        cout << "8. Find Flights by Class\n";
+        cout << "0. Exit\n";
+
+        cout << "==============================================\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+            case 1:
+                addFlight();
+                break;
+
+            case 2:
+                searchFlight();
+                break;
+
+            case 3:
+                removeFlight();
+                break;
+
+            case 4:
+                displayFlights();
+                break;
+
+            case 5:
+                flightDuration();
+                break;
+
+            case 6:
+                saveToFile();
+                break;
+
+            case 7:
+                loadFromFile();
+                break;
+
+            case 8:
+                findFlightsByClass();
+                break;
+
+            case 0:
+                cout << "Program ended!\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
